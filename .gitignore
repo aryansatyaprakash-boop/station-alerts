@@ -1,0 +1,17 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.json
+
+# the app's own data (lives in DATA_DIR, copied to Databricks by sync.py)
+*.db
+*.db-*
+state/
+data/
+
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+venv/

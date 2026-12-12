@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+state/
+data/
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+helm/
+Jenkinsfile-*

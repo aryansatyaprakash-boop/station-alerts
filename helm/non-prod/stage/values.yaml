@@ -1,0 +1,69 @@
+# station-alerts (Streamlit app) — stage values for the batterysmart chart
+# Release name: station-alerts
+
+type: "server"
+
+# ONE pod, and the old one stops before the new one starts: the app keeps its data in a SQLite file
+# on the pod and copies it to Databricks (sync.py). Two pods at once would each keep their own copy.
+replicaCount: 1
+
+image:
+  registry: "910556394401.dkr.ecr.ap-south-1.amazonaws.com"
+  repository: "station-alerts"
+  pullPolicy: IfNotPresent
+
+strategy:
+  type: Recreate
+
+resources:
+  requests:
+    cpu: "500m"
+    memory: 2Gi
+  limits:
+    cpu: "1"
+    memory: 2Gi
+
+service:
+  enabled: true
+  type: ClusterIP
+  port: 80
+  targetPort: 8510
+
+ingress:
+  enabled: true
+  className: "alb"
+  healthcheckFromReadinessProbe: false
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internal
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/group.name: dev-internal
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}, {"HTTP":80}]'
+    alb.ingress.kubernetes.io/ssl-redirect: "443"
+    alb.ingress.kubernetes.io/certificate-arn: "arn:aws:acm:ap-south-1:910556394401:certificate/86aaed62-9d38-4464-98da-c8ab839a4e8f"
+    alb.ingress.kubernetes.io/tags: "Name=BS-DEV-EKS-CLUSTER,Environment=non-prod"
+  host: "stage-station-alerts.upgrid.in"
+  path: "/"
+  pathType: "Prefix"
+  backend:
+    serviceName: "station-alerts"
+    port: 80
+    portName: "http"
+
+externalSecret:
+  enabled: true
+  injectAsEnv: true
+  refreshInterval: "1h"
+  secretStoreRef:
+    name: aws-secrets-manager
+    kind: ClusterSecretStore
+  target:
+    name: station-alerts-secrets
+    creationPolicy: Owner
+    deletionPolicy: Retain
+  dataFrom:
+    - extract:
+        key: eks/bs-dev-eks-cluster/battery-smart-stage/station-alerts-secrets
+        conversionStrategy: Default
+        decodingStrategy: None
+        metadataPolicy: None
+        version: AWSCURRENT

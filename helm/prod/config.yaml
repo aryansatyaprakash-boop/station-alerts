@@ -1,0 +1,19 @@
+# ConfigMap data — prod (plain settings). Secrets come from station-alerts-secrets in AWS Secrets Manager:
+# CLIENT_ID, CLIENT_SECRET, ADMIN_EMAILS, DATABRICKS_DEV_ACCESS_TOKEN.
+
+config:
+  enabled: true
+  data:
+    # --- Google sign-in (auth.py). The URI must also be added to the OAuth client in Google Cloud. ---
+    REDIRECT_URI: "https://station-alerts.upgrid.in/"
+    SESSION_HOURS: "12"
+
+    # --- Databricks warehouse (connectors/databricks.py) ---
+    DATABRICKS_DEV_HOST: "dbc-0d0799bd-c46e.cloud.databricks.com"
+    DATABRICKS_DEV_HTTP_PATH: "/sql/1.0/warehouses/df85fed0e1636a77"
+
+    # --- The app's own data: SQLite on the pod, copied to Databricks every 5 min (sync.py) ---
+    DATA_DIR: "/app/state"
+    SYNC_SCHEMA: "deltalake.sandbox"
+    SYNC_TABLE_PREFIX: "station_alerts"
+    SYNC_EVERY_SECONDS: "300"
