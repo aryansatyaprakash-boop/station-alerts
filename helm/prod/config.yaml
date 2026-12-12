@@ -1,11 +1,11 @@
-# ConfigMap data — prod (plain settings). Secrets come from station-alerts-secrets in AWS Secrets Manager:
+# ConfigMap data — prod (plain settings). Secrets come from alertx-secrets in AWS Secrets Manager:
 # CLIENT_ID, CLIENT_SECRET, ADMIN_EMAILS, DATABRICKS_DEV_ACCESS_TOKEN.
 
 config:
   enabled: true
   data:
     # --- Google sign-in (auth.py). The URI must also be added to the OAuth client in Google Cloud. ---
-    REDIRECT_URI: "https://station-alerts.upgrid.in/"
+    REDIRECT_URI: "https://alertx.upgrid.in/"
     SESSION_HOURS: "12"
 
     # --- Databricks warehouse (connectors/databricks.py) ---

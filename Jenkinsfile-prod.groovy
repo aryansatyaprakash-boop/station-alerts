@@ -1,8 +1,8 @@
 pipeline {
     environment {
         ECR_REGISTRY      = "910556394401.dkr.ecr.ap-south-1.amazonaws.com"
-        ECR_REPOSITORY    = "station-alerts"
-        HELM_RELEASE_NAME = "station-alerts"
+        ECR_REPOSITORY    = "alertx"
+        HELM_RELEASE_NAME = "alertx"
         HELM_CHART        = "oci://${ECR_REGISTRY}/helm-charts/batterysmart"
         EKS_CLUSTER_NAME  = "bs-analytics-eks-cluster"
         KUBE_CONTEXT      = "arn:aws:eks:ap-south-1:910556394401:cluster/${EKS_CLUSTER_NAME}"

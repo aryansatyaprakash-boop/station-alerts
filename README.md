@@ -1,4 +1,4 @@
-# Station Alerts
+# alertx (Station Alerts)
 
 Control tower app for live station alerts. Each alert from the half-hourly actioning table goes to the right team. The team marks its steps, and the calling team's follow-up call closes the alert. Built like RiderX: Streamlit, Google sign-in, Docker, Jenkins, Helm on EKS.
 
@@ -65,13 +65,13 @@ With `AUTH_DISABLED=true` there is no sign-in and every page is open. Leave `SYN
 ## One-time setup before the first deploy
 
 1. **GitHub:** create the repository and push this folder.
-2. **ECR:** create the repository `station-alerts`.
+2. **ECR:** create the repository `alertx`.
 3. **Jenkins:** create a prod job and a non-prod job, using the two Jenkinsfiles.
-4. **AWS Secrets Manager:** create `eks/bs-analytics-eks-cluster/analytics-prod/station-alerts-secrets` (and the dev1 / stage paths in the values files) with these keys:
+4. **AWS Secrets Manager:** create `eks/bs-analytics-eks-cluster/analytics-prod/alertx-secrets` (and the dev1 / stage paths in the values files) with these keys:
    - `CLIENT_ID`, `CLIENT_SECRET` (Google OAuth client)
    - `ADMIN_EMAILS` (comma separated)
    - `DATABRICKS_DEV_ACCESS_TOKEN`
-5. **Google OAuth client:** add `https://station-alerts.upgrid.in/` (and the dev1 / stage hosts) as authorised redirect URIs.
+5. **Google OAuth client:** add `https://alertx.upgrid.in/` (and the dev1 / stage hosts) as authorised redirect URIs.
 6. **Databricks:** the token must be able to create tables and run MERGE in `deltalake.sandbox`. It also needs to read the bronze and silver tables (including `bronze.premise_actioning`) and `silver.mis_dashboard_access`.
 7. **Access:** add rows for each team's people to `silver.mis_dashboard_access` with the groups above.
 8. **Alerts table:** `deltalake.bronze.premise_actioning` must keep loading every half hour, and the token must be able to read it.
