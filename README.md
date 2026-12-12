@@ -25,7 +25,7 @@ Every alert carries an ID in the table's format (the same as the Actioning sheet
 ## Where the data lives
 
 - **Read only:** alerts come from `deltalake.bronze.premise_actioning`, loaded every half hour (the same rows as the Actioning tab of the Partner Wise Actioning sheet; its Status column is not used). Tickets, stations, SBD, waits and battery charge come from Databricks.
-- **The app's own data** (actions, steps, remarks, settings, and one log row per click with who made it) is kept in a SQLite file in `DATA_DIR`.
+- **The app's own data** (actions, steps, remarks, settings, and one log row per click with who made it and the alert ID in `code`) is kept in a SQLite file in `DATA_DIR`.
 - `sync.py` copies new changes to Databricks every 5 minutes, and once more when the app shuts down. The copy goes to four tables: `<SYNC_SCHEMA>.<SYNC_TABLE_PREFIX>_alerts`, `_actions`, `_settings` and `_log`.
 - When the app starts with an empty database (a new pod), it loads everything back from those tables before opening.
 - So the app runs as **one pod**, and the old pod stops before the new one starts (`replicaCount: 1`, `strategy: Recreate`). Each environment uses its own prefix:

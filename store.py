@@ -83,7 +83,7 @@ SYNCED = {"alerts": "id", "actions": "id", "settings": "key", "log": "id"}
 
 TRACKING = """
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT, rev INTEGER DEFAULT 0);
-CREATE TABLE IF NOT EXISTS log (id INTEGER PRIMARY KEY, at TEXT, who TEXT, what TEXT, alert_id INTEGER, action_id INTEGER, detail TEXT DEFAULT '', rev INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS log (id INTEGER PRIMARY KEY, at TEXT, who TEXT, what TEXT, alert_id INTEGER, action_id INTEGER, detail TEXT DEFAULT '', rev INTEGER DEFAULT 0, code TEXT DEFAULT '');
 CREATE TABLE IF NOT EXISTS clock (n INTEGER);
 INSERT INTO clock SELECT 0 WHERE NOT EXISTS (SELECT 1 FROM clock);
 CREATE TABLE IF NOT EXISTS synced (n INTEGER);
@@ -122,9 +122,10 @@ def who():
 
 
 def _log(con, what, alert_id=None, action_id=None, detail=""):
-    """One row per click."""
-    con.execute("INSERT INTO log (at, who, what, alert_id, action_id, detail) VALUES (?,?,?,?,?,?)",
-                (now().isoformat(), who(), what, alert_id, action_id, str(detail or "").strip()))
+    """One row per click, with the alert's ID (AL-...) when it is about an alert."""
+    code = con.execute("SELECT code FROM alerts WHERE id = ?", (alert_id,)).fetchone() if alert_id else None
+    con.execute("INSERT INTO log (at, who, what, alert_id, action_id, detail, code) VALUES (?,?,?,?,?,?,?)",
+                (now().isoformat(), who(), what, alert_id, action_id, str(detail or "").strip(), code[0] if code else ""))
 
 
 def _connect():
@@ -204,6 +205,10 @@ def ensure():
                 con.executescript(_trigger(t, key))
         finally:
             con.close()
+    if "code" not in {r["name"] for r in _read("PRAGMA table_info(log)")}:          # the log gained the alert ID
+        with _write(quiet=True) as con:
+            con.execute("ALTER TABLE log ADD COLUMN code TEXT DEFAULT ''")
+            con.execute("UPDATE log SET code = COALESCE((SELECT code FROM alerts WHERE alerts.id = log.alert_id), '') WHERE alert_id IS NOT NULL")
 
 
 def setting(key):
